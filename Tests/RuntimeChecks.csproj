@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AlternativeOutfits.RuntimeChecks</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+    <Game>../../../Silverpine_Data/Managed</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AlternativeOutfits.csproj" />
+    <Reference Include="../../../BepInEx/core/BepInEx.dll;../../../BepInEx/core/0Harmony.dll;../../../BepInEx/plugins/ModdingTools/ModdingTools.dll" Private="false" />
+    <Reference Include="$(Game)/Assembly-CSharp.dll;$(Game)/UnityEngine.dll;$(Game)/UnityEngine.CoreModule.dll;$(Game)/UnityEngine.ImageConversionModule.dll;$(Game)/UnityEngine.TextRenderingModule.dll;$(Game)/UnityEngine.UIModule.dll;$(Game)/UnityEngine.UI.dll;$(Game)/Unity.TextMeshPro.dll;$(Game)/UnityEngine.ScreenCaptureModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

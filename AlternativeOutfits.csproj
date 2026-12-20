@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Version>1.3.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NuGetAudit>false</NuGetAudit>
+    <Game>../../Silverpine_Data/Managed</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**/*.cs" />
+    <InternalsVisibleTo Include="AlternativeOutfits.RuntimeChecks" />
+    <Reference Include="../../BepInEx/core/BepInEx.dll;../../BepInEx/core/0Harmony.dll;../../BepInEx/plugins/ModdingTools/ModdingTools.dll;../../BepInEx/plugins/ModdingTools/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="$(Game)/Assembly-CSharp.dll;$(Game)/UnityEngine.dll;$(Game)/UnityEngine.CoreModule.dll;$(Game)/UnityEngine.ImageConversionModule.dll;$(Game)/UnityEngine.TextRenderingModule.dll;$(Game)/UnityEngine.UIModule.dll;$(Game)/UnityEngine.UI.dll;$(Game)/Unity.TextMeshPro.dll;$(Game)/UnityEngine.InputLegacyModule.dll" Private="false" />
+  </ItemGroup>
+</Project>
