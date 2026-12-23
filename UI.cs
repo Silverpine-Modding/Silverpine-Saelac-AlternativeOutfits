@@ -203,7 +203,8 @@ internal static class UI
 
     // A button-based dropdown allows the sole option ("Create New") to
     // trigger an action even without a selection change.
-    internal static void Dropdown(RectTransform panel, Button source, List<string> labels, Action<int> choose)
+    internal static void Dropdown(RectTransform panel, Button source, List<string> labels, Action<int> choose,
+        Action? cancel = null)
     {
         Dismiss(panel.Find("Dismiss outfit dropdown"));
         if (labels.Count == 0) return;
@@ -216,7 +217,11 @@ internal static class UI
         if (y + h > panel.rect.height) y -= r.rect.height + h;
         var shield = Box(panel, "Dismiss outfit dropdown", 0, 0, 0, 0, Color.clear);
         Fill(shield, -3000);
-        shield.gameObject.AddComponent<Button>().onClick.AddListener(() => Dismiss(shield));
+        shield.gameObject.AddComponent<Button>().onClick.AddListener(() =>
+        {
+            Dismiss(shield);
+            cancel?.Invoke();
+        });
         var popup = Box(shield, "Outfit choices", 3000 + x, 3000 + y, w, h, Background);
         var viewport = Rect(popup, "Viewport", 4, 4, w - 8, h - 8);
         viewport.gameObject.AddComponent<RectMask2D>();

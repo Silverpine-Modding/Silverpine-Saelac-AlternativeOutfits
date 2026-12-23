@@ -1,9 +1,9 @@
 # Alternative Outfits
 
-Version 1.3.0 for Silverpine 1.7.3, BepInEx 5 and Modding Tools 1.9.3 or newer.
+Version 1.4.0 for Silverpine 1.7.3, BepInEx 5 and Modding Tools 1.9.3 or newer.
 Parallel Definition Loader and CharacterTextLimits are optional.
 
-Version 1.3.0 adds GLB rotation to the outfit editor. Existing outfits and assignments work without conversion.
+Version 1.4.0 lets you copy the original public and private descriptions from an NPC linked to the outfit's player character. Existing outfits and assignments work without conversion.
 
 ## Create or edit an outfit
 
@@ -41,6 +41,10 @@ For example, if you have FoxA selected and the file belongs to FoxB, the preview
 
 The player field is independent. It has no required variables. The game expands `%SEX%`, `%HE%`, `%HIM%` and `%HIS%`. NPC names and species come from the individual NPC and are unavailable as player variables.
 
+In **Descriptions**, choose **Copy from NPC** to fill both NPC fields from a saved NPC definition. If several NPCs use this player-character SILC, select a name from the list. A single match copies immediately. The list includes disabled NPCs and overrides with both descriptions saved. If no matching NPC has both fields, your text stays as it is.
+
+Copying keeps the original variables and leaves the player field and source NPC untouched. Edit the copied text, then choose **Apply to draft** and save the outfit. **Cancel** discards the copy. Every NPC wearing the outfit uses the saved pair with its own name, sex and species. Later changes to the source NPC do not update the copy.
+
 Leave **both NPC fields blank** to keep each NPC's existing descriptions. To override them, write a complete physical description in each field. Both must include `%NAME%`, `%SEX%` and `%SPECIES%` in uppercase. You may also use `%HE%`, `%HIM%`, `%HIS%` and `%PLAYER_NAME%`. For example, the public description could be `%NAME% is a %SEX% %SPECIES% wearing a blue scarf.` The private version could add a detail the NPC alone knows. The two fields are separate, so include any shared details in both.
 
 **Use base for all** clears the three fields. **Cancel** in this panel discards just the text edits. You can save an outfit with only text and inherit all the artwork. Manual and automatic outfit switches update the descriptions with the sprites.
@@ -74,4 +78,4 @@ Build with `dotnet build "Plugin Development/AlternativeOutfits/AlternativeOutfi
 
 Build `Tests/RuntimeChecks.csproj` in Release, run `Tests/Prepare-IsolatedGame.ps1` with or without `-ParallelLoader`, then run `Tests/Run-Checks.ps1 -Instance AltOutfits-xxxxxxxxxx` with the generated artifact directory name. The runner uses the game's bundled example character, a separate profile and disabled inference. It checks editing, native archive compatibility, large rosters, failure recovery, shared NPC artwork, dialogue loading and release, rule precedence, live selection, save reloads and returning to the main menu. When `preview.glb` is available at the game root the runner also tests left and right rotation, texture cleanup and reopening the rotated artwork without its GLB. Run twice to exercise persistence across launches.
 
-Use the optional `-CharacterTextLimits` switch on the preparation script to test advisory counters and longer descriptions. The checks cover the native filters, NPC variables, public and private contexts, and restoring the original descriptions. Import checks exercise mismatched selections, changed or incomplete source files, missing owners, duplicate protection, legacy filenames and rename recovery. Results appear in the isolated copy's `report.txt`. The test deliberately supplies one malformed header and temporarily removes one NPC outfit. These cases produce two expected warnings. The measured times cover the synchronous save and menu-opening calls and exclude rendering the next frame.
+Use the optional `-CharacterTextLimits` switch on the preparation script to test advisory counters and longer descriptions. The checks cover the native filters, NPC variables, public and private contexts, copying from one or more linked NPCs, cancellation and restoring the original descriptions. Import checks exercise mismatched selections, changed or incomplete source files, missing owners, duplicate protection, legacy filenames and rename recovery. Results appear in the isolated copy's `report.txt`. The test deliberately supplies one malformed header and temporarily removes one NPC outfit. These cases produce two expected warnings. The measured times cover the synchronous save and menu-opening calls and exclude rendering the next frame.

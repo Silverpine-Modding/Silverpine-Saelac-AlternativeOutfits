@@ -11,7 +11,7 @@ using Character = CustomContentDefinition_PlayerCharacter;
 
 namespace AlternativeOutfits;
 
-[BepInPlugin(Id, "Alternative Outfits", "1.3.0")]
+[BepInPlugin(Id, "Alternative Outfits", "1.4.0")]
 [BepInDependency(Silverpine.ModdingTools.Plugin.PluginGuid, "1.9.3")]
 public sealed class Plugin : BaseUnityPlugin
 {

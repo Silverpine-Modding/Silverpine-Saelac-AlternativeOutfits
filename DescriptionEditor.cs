@@ -1,14 +1,17 @@
 using System;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using NpcDefinition = CustomContentDefinition_NPC;
 
 namespace AlternativeOutfits;
 
 internal sealed class DescriptionEditor : MonoBehaviour
 {
     private TMP_InputField physical = null!, visible = null!, personal = null!;
+    private Button copyNpc = null!;
     private TextMeshProUGUI status = null!;
     private CanvasGroup host = null!;
     private Outfit draft = null!;
@@ -50,6 +53,7 @@ internal sealed class DescriptionEditor : MonoBehaviour
             physical.text = visible.text = personal.text = "";
             Hint();
         });
+        copyNpc = UI.Button(transform, "Copy from NPC", 256, 581, 334, 48, CopyFromNpc);
         UI.Button(transform, "Cancel", 632, 581, 171, 48, Close);
         UI.Button(transform, "Apply to draft", 815, 581, 259, 48, Apply);
     }
@@ -76,6 +80,57 @@ internal sealed class DescriptionEditor : MonoBehaviour
         Count(field.text);
         constraint.OnValueChanged = s => { Count(s); Hint(); };
         return field;
+    }
+
+    private bool CanCopy(NpcDefinition npc) =>
+        npc != null && npc.customPlayerCharacterDefinitionName == draft.customContentName &&
+        !string.IsNullOrWhiteSpace(npc.publicCharacterDescription) &&
+        !string.IsNullOrWhiteSpace(npc.privateCharacterDescription);
+
+    private void CopyFromNpc()
+    {
+        // Read the saved templates, before the game expands variables or applies an outfit.
+        var sources = NpcDefinition.loaded.Where(pair => CanCopy(pair.Value))
+            .OrderBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).ToList();
+        if (sources.Count == 0)
+        {
+            status.color = UI.Gold;
+            status.text = $"No NPC linked to {draft.customContentName} has both descriptions to copy.";
+            return;
+        }
+
+        var labels = sources.Select(pair => pair.Value.enabled ? pair.Key : pair.Key + " (disabled)").ToList();
+        if (sources.Count == 1) { Copy(0); return; }
+
+        // The list opens upward across the help line. Keep the prompt beside it.
+        var previous = (status.text, status.color);
+        UI.Dropdown((RectTransform)transform, copyNpc, labels, Copy,
+            () => (status.text, status.color) = previous);
+        status.color = UI.Gold;
+        status.text = "Choose an NPC.";
+
+        void Copy(int index)
+        {
+            var source = sources[index];
+            if (!NpcDefinition.loaded.TryGetValue(source.Key, out var npc) || npc != source.Value || !CanCopy(npc))
+            {
+                status.color = UI.Gold;
+                status.text = "That NPC changed. Select Copy from NPC again.";
+                return;
+            }
+            SetTemplate(visible, npc.publicCharacterDescription);
+            SetTemplate(personal, npc.privateCharacterDescription);
+            status.color = UI.Ink;
+            status.text = $"Copied both descriptions from {labels[index]}. Every NPC wearing the saved outfit will use this text.";
+        }
+    }
+
+    private static void SetTemplate(TMP_InputField field, string text)
+    {
+        // Loading text through the typing filter could silently trim an extended
+        // template. Show the whole source and its counter, then validate on Apply.
+        field.SetTextWithoutNotify(text);
+        field.GetComponent<InputFieldConstraint>().OnValueChanged(field.text);
     }
 
     private void Hint()

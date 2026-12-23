@@ -343,7 +343,7 @@ public sealed partial class RuntimeChecks : BaseUnityPlugin
             Check(panel.isActiveAndEnabled && Field<TextMeshProUGUI>(panel, "status").text.Contains("private"),
                 "Private description requires " + variable);
         }
-        personal.text = PrivateText;
+        await CheckNpcCopy(panel, draft);
         CheckHit(panel.GetComponentsInChildren<Button>().Single(b => b.name == "Apply to draft"));
         await Capture("descriptions");
         Click(panel, "Apply to draft");
@@ -353,11 +353,13 @@ public sealed partial class RuntimeChecks : BaseUnityPlugin
         Click(editor, "Descriptions");
         await Frames();
         panel = Object.FindObjectOfType<DescriptionEditor>();
-        Click(panel, "Use base for all");
+        Click(panel, "Copy from NPC");
+        Check(Field<TMP_InputField>(panel, "visible").text == CustomContentDefinition_NPC.loaded["Alexia"].publicCharacterDescription &&
+            draft.Descriptions.Public == PublicText, "Copying over existing outfit text waits for Apply to draft.");
         Click(panel, "Cancel");
         await Frames();
-        Check(draft.Descriptions.Physical == PlayerText && draft.Descriptions.Private == PrivateText,
-            "Cancelling description changes preserves the original draft.");
+        Check(draft.Descriptions.Physical == PlayerText && draft.Descriptions.Public == PublicText &&
+            draft.Descriptions.Private == PrivateText, "Cancelling copied descriptions preserves the original draft.");
     }
 
     private static async void Run(MainMenuUI __instance, Task __result)
